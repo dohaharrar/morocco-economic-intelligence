@@ -37,3 +37,29 @@ print(df_clean.dtypes)
 
 print("\nDonnées finales :")
 print(df_clean)
+print ("\n Le nombres des valeurs manquantes par colonne : ")
+print ( df_clean.isna().sum())
+print ("\n Le nombre de lignes dupliquées : " ) 
+print (df_clean.duplicated().sum())
+year_columns=["2024","2023","2022","2021","2020"]
+print (" \n Detection des valeurs aberrantes par indicateur grace à la méthode des IQR:")
+for index , row in df_clean.iterrows():
+    values=pd.to_numeric(row[year_columns],errors="coerce").dropna()
+    Q1=values.quantile(0.25)
+    Q3=values.quantile(0.75)
+    IQR=Q3-Q1
+    lower_bound=Q1-1.5*IQR 
+    upper_bound=Q3+1.5*IQR
+    outliers=values[(values<lower_bound)|(values>upper_bound)]
+    print ("\n Indicateur :", row["indicateur"])
+    print ("Q1:",Q1)
+    print("Q3 :", Q3)
+    print("IQR :", IQR)
+    print("Borne inférieure :", lower_bound)
+    print("Borne supérieure :", upper_bound)
+    print("Valeurs aberrantes :", outliers.to_dict())
+
+    if outliers.empty:
+        print("Aucune valeur aberrante détectée.")
+    else:
+        print("Valeurs potentiellement aberrantes détectées.")
